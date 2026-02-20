@@ -1,23 +1,54 @@
 import { WebSocketServer } from "ws";
 import fs from "fs/promises";
-import { exec } from "child_process";
-import { promisify } from "util";
+import { spawn } from "child_process";
+import os from "os";
+import path from "path";
+import { classifyPlate } from "./plate_result.js";
 
-const run = promisify(exec);
+const PORT = Number(process.env.ZESTA_PORT || 2121);
+const PYTHON = process.env.ZESTA_PYTHON || "python3";
+const RECOG = process.env.ZESTA_RECOG || "./recog_exec.py";
 
-const wss = new WebSocketServer({ port: 2121 });
+const wss = new WebSocketServer({ port: PORT });
+
+function runRecognition(imagePath, outputPath) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(PYTHON, [RECOG, imagePath, outputPath], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stderr = "";
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve(stderr);
+      else reject(new Error(stderr.trim() || `recognition exited ${code}`));
+    });
+  });
+}
 
 wss.on("connection", (ws) => {
   ws.on("message", async (msg) => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "zesta-"));
+    const imagePath = path.join(dir, "image_base64.txt");
+    const outputPath = path.join(dir, "output.txt");
     try {
-      await fs.writeFile("./uploads/image_base64.txt", msg);
-      const { stdout, stderr } = await run("pipenv run python3 ./recog_exec.py");
+      await fs.writeFile(imagePath, msg);
+      const stderr = await runRecognition(imagePath, outputPath);
       if (stderr) console.log(stderr);
-      const plate = (await fs.readFile("./result/output.txt", "utf8")).trim();
-      ws.send(JSON.stringify({ success: true, licensePlate: plate }));
+      const plate = (await fs.readFile(outputPath, "utf8")).trim();
+      const result = classifyPlate(plate);
+      ws.send(JSON.stringify(result));
     } catch (err) {
       console.error(err);
-      ws.send(JSON.stringify({ success: false, error: err.message }));
+      if (ws.readyState === ws.OPEN) {
+        ws.send(JSON.stringify({ success: false, error: err.message }));
+      }
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
     }
   });
 });
+
+console.log(`zesta listening on ${PORT}`);

@@ -38,7 +38,17 @@ export default function App() {
     if (lastMsg?.licensePlate) {
       setInfo((prev) => {
         const copy = [...prev];
-        copy[1] = { ...copy[1], type: lastMsg.licensePlate };
+        copy[1] = { ...copy[1], type: lastMsg.licensePlate, owner: "" };
+        return copy;
+      });
+    } else if (lastMsg && lastMsg.success === false) {
+      setInfo((prev) => {
+        const copy = [...prev];
+        copy[1] = {
+          ...copy[1],
+          type: "Recognition failed",
+          owner: lastMsg.error || "The server could not read a plate.",
+        };
         return copy;
       });
     }
@@ -66,7 +76,19 @@ export default function App() {
     try {
       const uri = images[images.length - 1];
       const b64 = await FS.readAsStringAsync(uri, { encoding: FS.EncodingType.Base64 });
-      send(b64);
+      const sent = send(b64);
+      if (!sent) {
+        setInfo((prev) => {
+          const copy = [...prev];
+          copy[1] = {
+            ...copy[1],
+            type: "Not connected",
+            owner: "The recognition server is not connected.",
+          };
+          return copy;
+        });
+        return;
+      }
       setInfo((prev) => {
         const copy = [...prev];
         copy[0] = { ...copy[0], imageSource: uri };
