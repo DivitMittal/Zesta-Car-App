@@ -7,14 +7,22 @@ export function useWebSocket(url = WS_URL) {
   const ws = useRef(null);
   const retries = useRef(0);
   const timer = useRef(null);
+  const closed = useRef(false);
 
   const connect = useCallback(() => {
-    if (ws.current?.readyState === WebSocket.OPEN) return;
+    if (closed.current) return;
+    if (ws.current?.readyState === WebSocket.OPEN || ws.current?.readyState === WebSocket.CONNECTING) {
+      return;
+    }
 
     setStatus("connecting");
     const sock = new WebSocket(url);
 
     sock.onopen = () => {
+      if (closed.current) {
+        sock.close();
+        return;
+      }
       setStatus("connected");
       retries.current = 0;
     };
@@ -23,14 +31,15 @@ export function useWebSocket(url = WS_URL) {
       try {
         setLastMsg(JSON.parse(e.data));
       } catch {
-        setLastMsg({ raw: e.data });
+        setLastMsg({ success: false, error: "Server sent a response that was not JSON." });
       }
     };
 
     sock.onerror = (e) => console.error("ws error:", e.message);
 
     sock.onclose = () => {
-      ws.current = null;
+      if (ws.current === sock) ws.current = null;
+      if (closed.current) return;
       if (retries.current < WS_MAX_RETRIES) {
         setStatus("reconnecting");
         retries.current++;
@@ -44,6 +53,7 @@ export function useWebSocket(url = WS_URL) {
   }, [url]);
 
   const disconnect = useCallback(() => {
+    closed.current = true;
     clearTimeout(timer.current);
     ws.current?.close();
     ws.current = null;

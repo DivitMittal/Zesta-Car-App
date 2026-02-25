@@ -29,7 +29,15 @@ function runRecognition(imagePath, outputPath) {
 }
 
 wss.on("connection", (ws) => {
+  let busy = false;
   ws.on("message", async (msg) => {
+    if (busy) {
+      if (ws.readyState === ws.OPEN) {
+        ws.send(JSON.stringify({ success: false, error: "A recognition is already running." }));
+      }
+      return;
+    }
+    busy = true;
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "zesta-"));
     const imagePath = path.join(dir, "image_base64.txt");
     const outputPath = path.join(dir, "output.txt");
@@ -39,7 +47,7 @@ wss.on("connection", (ws) => {
       if (stderr) console.log(stderr);
       const plate = (await fs.readFile(outputPath, "utf8")).trim();
       const result = classifyPlate(plate);
-      ws.send(JSON.stringify(result));
+      if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(result));
     } catch (err) {
       console.error(err);
       if (ws.readyState === ws.OPEN) {
@@ -47,6 +55,7 @@ wss.on("connection", (ws) => {
       }
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
+      busy = false;
     }
   });
 });
