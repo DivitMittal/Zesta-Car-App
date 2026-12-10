@@ -9,22 +9,22 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.0",
     "base-64": "^1.0.0",
-    "expo": "~54.0.0",
-    "expo-camera": "~17.0.0",
-    "expo-file-system": "~19.0.0",
-    "expo-font": "~14.0.12",
-    "expo-linear-gradient": "~15.0.0",
-    "expo-splash-screen": "~31.0.0",
-    "expo-status-bar": "~3.0.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "react-native": "0.81.5",
-    "react-native-paper": "^5.14.5",
-    "react-native-safe-area-context": "~5.6.2",
-    "react-native-web": "~0.21.0"
+    "expo": "~58.1.1",
+    "expo-camera": "~58.0.14",
+    "expo-file-system": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-linear-gradient": "~58.0.4",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.88.1",
+    "react-native-paper": "^5.15.5",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "~0.21.4"
   },
   "devDependencies": {
-    "@babel/core": "^7.25.0"
+    "@babel/core": "^8.1.5"
   },
   "private": true,
   "name": "zesta-license-plate-recog",
