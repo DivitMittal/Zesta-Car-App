@@ -30,3 +30,4 @@ overrides:
   'semver@>=7.0.0 <8.0.0': ^7.8.6
   source-map-js: ^1.2.2
   compression: ^1.8.2
+  plist: ^5.0.1
