@@ -120,3 +120,7 @@ This project is currently an MVP. The vision is to develop it into a multi-featu
 * *Registered Owner Information:* Display details of the registered owner.
 * *Digital Garage:* A feature to manage your own vehicles, track repairs, and set reminders for insurance renewals, etc.
 * *All-in-One:* Access all these features simply by taking a picture of a license plate.
+
+== License
+
+Copyright (C) 2024 Divit Mittal. Licensed under link:LICENSE[AGPL-3.0-only], because the server uses https://github.com/ultralytics/ultralytics[Ultralytics YOLO] and a model trained with it, which are AGPL-3.0.
